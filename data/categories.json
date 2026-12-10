@@ -1,36 +1,70 @@
 [
   {
+    "id": "efbf69f0-cd2b-4402-8122-4e9510cbdd9e",
+    "slug": "kind1",
+    "name": {
+      "ja": "オリジナルペアコイル",
+      "zh": ""
+    },
+    "description": {
+      "ja": "株式会社工電(KODEN)のオリジナルペアコイル！\n他社に引けを取らない品質と適正価格で。",
+      "zh": ""
+    },
+    "imageUrl": "/api/media/1786503247186-b253843e.jpg",
+    "sortOrder": 1,
+    "published": true,
+    "createdAt": "2026-08-10T02:05:27.770Z",
+    "updatedAt": "2026-08-12T02:59:56.544Z"
+  },
+  {
+    "id": "f617379d-4ea0-4e3a-83eb-db0e03b81127",
+    "slug": "category-mspias5e",
+    "name": {
+      "ja": "オリジナルドレンホース",
+      "zh": ""
+    },
+    "description": {
+      "ja": "当社オリジナルドレンホース。耐候性UP！",
+      "zh": ""
+    },
+    "imageUrl": "/api/media/1786503899899-9d81bce5.jpg",
+    "sortOrder": 2,
+    "published": true,
+    "createdAt": "2026-08-12T03:05:07.521Z",
+    "updatedAt": "2026-08-12T03:05:07.521Z"
+  },
+  {
     "id": "cat-power-tools",
     "slug": "power-tools",
     "name": {
-      "ja": "電動工具",
-      "zh": "电动工具"
+      "ja": "リユース工具電動工具",
+      "zh": ""
     },
     "description": {
-      "ja": "現場作業向けの電動工具と関連アクセサリー。",
-      "zh": "面向现场作业的电动工具及相关配件。"
+      "ja": "現場作業向けのリユース/未使用電動工具",
+      "zh": ""
     },
-    "imageUrl": "/samples/cat-power.jpg",
-    "sortOrder": 1,
+    "imageUrl": "/api/media/1786512001468-9c9d9442.jpg",
+    "sortOrder": 3,
     "published": true,
     "createdAt": "2026-08-03T00:00:00.000Z",
-    "updatedAt": "2026-08-03T00:00:00.000Z"
+    "updatedAt": "2026-08-12T05:20:13.913Z"
   },
   {
     "id": "cat-hand-tools",
     "slug": "hand-tools",
     "name": {
       "ja": "ハンドツール",
-      "zh": "手动工具"
+      "zh": ""
     },
     "description": {
-      "ja": "日常メンテからプロ用途まで揃えた手工具。",
-      "zh": "从日常维护到专业用途的手动工具。"
+      "ja": "日常メンテからプロ用途まで揃えたアウトレット工具。",
+      "zh": ""
     },
     "imageUrl": "/samples/cat-hand.jpg",
-    "sortOrder": 2,
+    "sortOrder": 4,
     "published": true,
     "createdAt": "2026-08-03T00:00:00.000Z",
-    "updatedAt": "2026-08-03T00:00:00.000Z"
+    "updatedAt": "2026-08-12T03:07:15.352Z"
   }
 ]

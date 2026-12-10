@@ -1,7 +1,7 @@
 {
   "hero": {
-    "imageUrl": "/samples/hero.jpg",
-    "lead": "工具・空調資材のことなら株式会社 工電へ。"
+    "imageUrl": "/api/media/1787020028849-4d783cae.jpg",
+    "lead": "リユース工具・輸入工具・エアコン・電材/配管のことなら株式会社 工電へ。"
   },
   "footer": {
     "tagline": "リユースから新品・オリジナル製品まで。",
@@ -12,7 +12,7 @@
     "postal": "〒904-2154",
     "address": "沖縄県沖縄市東1丁目5-17 GEビルHIGASHI 1階",
     "phone": "098-975-6155",
-    "email": "info@koden.jp",
+    "email": "kodenbusiness@gmail.com",
     "hours": "平日 8:00〜17:30 / 土日祝 9:00〜17:30",
     "mapEmbedUrl": "https://maps.google.com/maps?cid=6777018781488453759&hl=ja&z=17&output=embed",
     "mapLinkUrl": "https://www.google.com/maps?cid=6777018781488453759"
