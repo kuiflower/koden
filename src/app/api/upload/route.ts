@@ -1,5 +1,4 @@
 import { randomUUID } from "crypto";
-import sharp from "sharp";
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { writeUploadFile } from "@/lib/persistent-store";
@@ -46,6 +45,8 @@ export async function POST(request: Request) {
     const input = Buffer.from(await file.arrayBuffer());
     let output: Buffer;
     try {
+      // 动态导入：sharp 加载失败时也返回 JSON 错误，而不是整个路由 HTML 500
+      const { default: sharp } = await import("sharp");
       output = await sharp(input, { animated: false })
         .rotate()
         .resize(maxEdge, maxEdge, { fit: "inside", withoutEnlargement: true })

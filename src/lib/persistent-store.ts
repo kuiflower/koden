@@ -5,7 +5,7 @@ import {
   githubDeleteFile,
   githubReadFile,
   githubWriteFile,
-  useGitHubStore,
+  isGitHubStoreEnabled,
 } from "@/lib/github-store";
 import { getBundledDataFile, getDataDir, getUploadDir } from "@/lib/paths";
 
@@ -16,16 +16,16 @@ import { getBundledDataFile, getDataDir, getUploadDir } from "@/lib/paths";
  * 3) Vercel Blob（兼容旧部署；额度打满时回退仓库内置 data/）
  */
 
-function useBlob() {
+function isBlobEnabled() {
   // 已配置 GitHub 时不再走 Blob，避免 403 干扰
-  if (useGitHubStore()) return false;
+  if (isGitHubStoreEnabled()) return false;
   return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 }
 
 let blobCooldownUntil = 0;
 
 function blobReady() {
-  return useBlob() && Date.now() >= blobCooldownUntil;
+  return isBlobEnabled() && Date.now() >= blobCooldownUntil;
 }
 
 function markBlobUnavailable(err: unknown) {
@@ -81,7 +81,7 @@ async function readLocalDataText(filename: string): Promise<string | null> {
 }
 
 export async function readDataText(filename: string): Promise<string | null> {
-  if (useGitHubStore()) {
+  if (isGitHubStoreEnabled()) {
     try {
       const file = await githubReadFile(dataGitPath(filename));
       if (file) return file.content.toString("utf8");
@@ -109,7 +109,7 @@ export async function readDataText(filename: string): Promise<string | null> {
 }
 
 export async function writeDataText(filename: string, content: string) {
-  if (useGitHubStore()) {
+  if (isGitHubStoreEnabled()) {
     await githubWriteFile(
       dataGitPath(filename),
       content,
@@ -135,7 +135,7 @@ export async function writeDataText(filename: string, content: string) {
     }
   }
 
-  if (useBlob()) {
+  if (isBlobEnabled()) {
     throw new Error(
       "云端存储额度已用尽或暂不可用，数据未能保存。请配置 GitHub 存储或稍后再试。",
     );
@@ -159,13 +159,13 @@ export async function readJsonArray<T>(filename: string): Promise<T[]> {
   const seed = (await readBundledText(filename)) || "[]";
 
   // 有 GitHub 时把 seed 落到 cms 分支，后续读写都走 GitHub
-  if (useGitHubStore()) {
+  if (isGitHubStoreEnabled()) {
     try {
       await writeDataText(filename, seed);
     } catch (err) {
       console.warn("[github] seed write skipped:", err);
     }
-  } else if (blobReady() || !useBlob()) {
+  } else if (blobReady() || !isBlobEnabled()) {
     try {
       await writeDataText(filename, seed);
     } catch {
@@ -199,13 +199,13 @@ export async function readJsonObject<T>(
     /* use fallback */
   }
 
-  if (useGitHubStore()) {
+  if (isGitHubStoreEnabled()) {
     try {
       await writeDataText(filename, seed);
     } catch (err) {
       console.warn("[github] seed write skipped:", err);
     }
-  } else if (blobReady() || !useBlob()) {
+  } else if (blobReady() || !isBlobEnabled()) {
     try {
       await writeDataText(filename, seed);
     } catch {
@@ -224,7 +224,7 @@ export async function writeUploadFile(
   data: Buffer,
   contentType = "image/jpeg",
 ) {
-  if (useGitHubStore()) {
+  if (isGitHubStoreEnabled()) {
     await githubWriteFile(
       uploadGitPath(filename),
       data,
@@ -251,7 +251,7 @@ export async function writeUploadFile(
     }
   }
 
-  if (useBlob()) {
+  if (isBlobEnabled()) {
     throw new Error(
       "图片云端存储额度已用尽或暂不可用，上传失败。请配置 GitHub 存储或稍后再试。",
     );
@@ -263,7 +263,7 @@ export async function writeUploadFile(
 }
 
 export async function readUploadFile(filename: string): Promise<Buffer | null> {
-  if (useGitHubStore()) {
+  if (isGitHubStoreEnabled()) {
     try {
       const file = await githubReadFile(uploadGitPath(filename));
       return file?.content ?? null;
@@ -287,7 +287,7 @@ export async function readUploadFile(filename: string): Promise<Buffer | null> {
     }
   }
 
-  if (useBlob()) return null;
+  if (isBlobEnabled()) return null;
 
   try {
     return await fs.readFile(path.join(getUploadDir(), filename));
@@ -297,7 +297,7 @@ export async function readUploadFile(filename: string): Promise<Buffer | null> {
 }
 
 export async function deleteUploadFile(filename: string) {
-  if (useGitHubStore()) {
+  if (isGitHubStoreEnabled()) {
     try {
       await githubDeleteFile(uploadGitPath(filename), `cms: delete ${filename}`);
     } catch (err) {
@@ -315,7 +315,7 @@ export async function deleteUploadFile(filename: string) {
     return;
   }
 
-  if (useBlob()) return;
+  if (isBlobEnabled()) return;
 
   try {
     await fs.unlink(path.join(getUploadDir(), filename));

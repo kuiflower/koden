@@ -19,7 +19,7 @@ export function getGitHubConfig(): GitHubConfig | null {
   };
 }
 
-export function useGitHubStore() {
+export function isGitHubStoreEnabled() {
   return Boolean(getGitHubConfig());
 }
 
@@ -74,8 +74,24 @@ export async function githubReadFile(
     encoding?: string;
     sha?: string;
   };
-  if (data.encoding !== "base64" || !data.content || !data.sha) return null;
-  const content = Buffer.from(data.content.replace(/\n/g, ""), "base64");
+  if (!data.sha) return null;
+
+  // Contents API 对 >1MB 的文件不返回 content，改用 Git Blob API 读取
+  let content: Buffer;
+  if (data.encoding === "base64" && data.content) {
+    content = Buffer.from(data.content.replace(/\n/g, ""), "base64");
+  } else {
+    const blobRes = await githubFetch(
+      `/repos/${cfg.repo}/git/blobs/${data.sha}`,
+    );
+    if (!blobRes.ok) {
+      const text = await blobRes.text();
+      throw new Error(`GitHub 读取 blob 失败 (${blobRes.status}): ${text.slice(0, 200)}`);
+    }
+    const blob = (await blobRes.json()) as { content?: string; encoding?: string };
+    if (!blob.content) return null;
+    content = Buffer.from(blob.content.replace(/\n/g, ""), blob.encoding === "base64" ? "base64" : "utf8");
+  }
   readCache.set(key, { body: content, sha: data.sha, at: Date.now() });
   return { content, sha: data.sha };
 }
