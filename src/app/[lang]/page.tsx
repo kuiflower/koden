@@ -44,24 +44,56 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 
   return (
     <main>
-      <section className="relative isolate min-h-[42vh] overflow-hidden border-b border-line md:min-h-[72vh]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={heroImage}
-          alt=""
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/55 to-black/25" />
-        <div className="relative mx-auto flex min-h-[42vh] max-w-6xl items-end px-5 py-8 md:min-h-[72vh] md:items-center md:px-8 md:py-24">
-          <div className="reveal max-w-xl text-white">
+      <section className="relative isolate overflow-hidden border-b border-line bg-[#161616]">
+        {/* 移动端：上方 16:9 完整展示海报，避免左右裁切 */}
+        <div className="relative aspect-video w-full md:hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={heroImage}
+            alt=""
+            className="h-full w-full object-contain object-center"
+          />
+        </div>
+
+        {/* 桌面端：按 16:9 比例完整展示海报，深色底无违和融合 */}
+        <div className="relative hidden w-full md:block md:aspect-video md:max-h-[78vh]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={heroImage}
+            alt=""
+            className="absolute inset-0 h-full w-full object-contain object-center"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-transparent" />
+          <div className="relative mx-auto flex h-full max-w-6xl items-center px-8 py-16">
+            <div className="reveal max-w-xl text-white">
+              <BrandMark href={null} variant="hero" tone="dark" />
+              <p className="mt-6 text-lg leading-7 text-white/95 drop-shadow">
+                {heroLead}
+              </p>
+              <p className="mt-3 text-sm tracking-[0.22em] text-brand-yellow">
+                {dict.home.sikelanBadge}
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link href={`/${lang}/categories`} className="btn-primary-on-dark">
+                  {dict.nav.categories}
+                </Link>
+                <Link href={`/${lang}#contact`} className="btn-ghost-on-dark">
+                  {dict.nav.contact}
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 移动端文案与按钮区 */}
+        <div className="mx-auto max-w-6xl px-5 py-6 text-white md:hidden">
+          <div className="reveal max-w-xl">
             <BrandMark href={null} variant="hero" tone="dark" />
-            <p className="mt-4 text-sm leading-6 text-white/90 md:mt-6 md:text-lg md:leading-7">
-              {heroLead}
-            </p>
-            <p className="mt-3 text-xs tracking-[0.22em] text-brand-yellow md:text-sm">
+            <p className="mt-3 text-sm leading-6 text-white/90">{heroLead}</p>
+            <p className="mt-2.5 text-xs tracking-[0.22em] text-brand-yellow">
               {dict.home.sikelanBadge}
             </p>
-            <div className="mt-5 flex flex-wrap gap-2.5 md:mt-8 md:gap-3">
+            <div className="mt-4 flex flex-wrap gap-2.5">
               <Link href={`/${lang}/categories`} className="btn-primary-on-dark">
                 {dict.nav.categories}
               </Link>
