@@ -37,8 +37,11 @@ export const metadata: Metadata = {
     process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
   ),
   icons: {
-    icon: "/brand/favicon.png",
-    apple: "/brand/favicon.png",
+    icon: [
+      { url: "/brand/favicon.png?v=2", type: "image/png" },
+    ],
+    shortcut: "/brand/favicon.png?v=2",
+    apple: "/brand/favicon.png?v=2",
   },
 };
 
