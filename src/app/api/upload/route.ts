@@ -14,6 +14,13 @@ const EXT_MIME: Record<string, string> = {
   gif: "image/gif",
 };
 
+const MIME_EXT: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/gif": "gif",
+};
+
 function resolveMime(file: File) {
   if (ALLOWED.has(file.type)) return file.type;
   const ext = file.name.split(".").pop()?.toLowerCase();
@@ -43,26 +50,25 @@ export async function POST(request: Request) {
 
     const maxEdge = purpose === "banner" ? 2400 : 1600;
     const input = Buffer.from(await file.arrayBuffer());
-    let output: Buffer;
+    let output: Buffer = input;
+    let outExt = MIME_EXT[mime] || "jpg";
+    let outMime = mime;
     try {
-      // 动态导入：sharp 加载失败时也返回 JSON 错误，而不是整个路由 HTML 500
+      // 动态导入：sharp 在部分 serverless 环境可能缺少 libvips，失败时降级直接保存原图
       const { default: sharp } = await import("sharp");
       output = await sharp(input, { animated: false })
         .rotate()
         .resize(maxEdge, maxEdge, { fit: "inside", withoutEnlargement: true })
         .jpeg({ quality: purpose === "banner" ? 88 : 86, mozjpeg: true })
         .toBuffer();
+      outExt = "jpg";
+      outMime = "image/jpeg";
     } catch (err) {
-      console.error("[upload] image processing failed:", err);
-      const reason = err instanceof Error ? err.message.slice(0, 200) : "";
-      return NextResponse.json(
-        { error: `图片处理失败${reason ? `：${reason}` : ""}` },
-        { status: 400 },
-      );
+      console.warn("[upload] sharp unavailable, storing original image:", err);
     }
 
-    const filename = `${Date.now()}-${randomUUID().slice(0, 8)}.jpg`;
-    await writeUploadFile(filename, output, "image/jpeg");
+    const filename = `${Date.now()}-${randomUUID().slice(0, 8)}.${outExt}`;
+    await writeUploadFile(filename, output, outMime);
     return NextResponse.json({ url: toPublicUploadUrl(filename) });
   } catch (err) {
     console.error("[upload]", err);
