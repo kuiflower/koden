@@ -52,8 +52,13 @@ export async function POST(request: Request) {
         .resize(maxEdge, maxEdge, { fit: "inside", withoutEnlargement: true })
         .jpeg({ quality: purpose === "banner" ? 88 : 86, mozjpeg: true })
         .toBuffer();
-    } catch {
-      return NextResponse.json({ error: "图片处理失败" }, { status: 400 });
+    } catch (err) {
+      console.error("[upload] image processing failed:", err);
+      const reason = err instanceof Error ? err.message.slice(0, 200) : "";
+      return NextResponse.json(
+        { error: `图片处理失败${reason ? `：${reason}` : ""}` },
+        { status: 400 },
+      );
     }
 
     const filename = `${Date.now()}-${randomUUID().slice(0, 8)}.jpg`;
